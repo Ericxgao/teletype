@@ -49,6 +49,7 @@
 #include "teletype.h"
 #include "teletype_io.h"
 #include "usb_disk_mode.h"
+#include "scene_serialization.h"
 
 #ifdef TELETYPE_PROFILE
 #include "profile.h"
@@ -90,6 +91,21 @@ region line[8] = { { .w = 128, .h = 8, .x = 0, .y = 0 },
                    { .w = 128, .h = 8, .x = 0, .y = 56 } };
 char copy_buffer[SCENE_TEXT_LINES][SCENE_TEXT_CHARS];
 uint8_t copy_buffer_len = 0;
+
+// Turbo HID bulk receive mode
+#define TURBO_BULK_BUFFER_SIZE 6144
+static char turbo_buf[TURBO_BULK_BUFFER_SIZE];
+static int turbo_buf_len = 0;
+static int turbo_read_pos = 0;
+static bool turbo_rx_active = false;
+
+static uint16_t turbo_read_char_fn(void *data) {
+    return turbo_read_pos < turbo_buf_len ? (uint8_t)turbo_buf[turbo_read_pos++] : 0xFFFF;
+}
+
+static bool turbo_eof_fn(void *data) {
+    return turbo_read_pos >= turbo_buf_len;
+}
 
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -822,6 +838,38 @@ void process_keypress(uint8_t key, uint8_t mod_key, bool is_held_key,
     }
     ss_counter = 0;
 
+    // Turbo HID bulk receive mode — buffer all incoming characters
+    if (turbo_rx_active) {
+        if (is_release) return;
+        // ESC aborts
+        if (key == HID_ESCAPE) {
+            turbo_rx_active = false;
+            tele_metro_updated();
+            set_mode(M_LIVE);
+            return;
+        }
+        // Ctrl+Alt+F12 ends receive and deserializes scene
+        if (mod_only_ctrl_alt(mod_key) && key == HID_F12) {
+            turbo_rx_active = false;
+            turbo_read_pos = 0;
+            tt_deserializer_t d;
+            d.read_char = &turbo_read_char_fn;
+            d.eof = &turbo_eof_fn;
+            d.print_dbg = &print_dbg;
+            d.data = NULL;
+            deserialize_scene(&d, &scene_state, &scene_text);
+            tele_metro_updated();
+            set_mode(M_LIVE);
+            return;
+        }
+        // Convert HID keycode to ASCII and append to buffer
+        char c = hid_to_ascii(key, mod_key);
+        if (c == 0 && key == HID_ENTER) c = '\n';
+        if (c != 0 && turbo_buf_len < TURBO_BULK_BUFFER_SIZE)
+            turbo_buf[turbo_buf_len++] = c;
+        return;
+    }
+
     // release is a special case for live mode
     if (is_release) {
         if (mode == M_LIVE)
@@ -943,6 +991,13 @@ bool process_global_keys(uint8_t k, uint8_t m, bool is_held_key) {
     else if (match_no_mod(m, k, HID_KEYPAD_NUM_LOCK) ||
              match_no_mod(m, k, HID_F11)) {
         if (mode != M_PATTERN) { set_mode(M_PATTERN); }
+        return true;
+    }
+    // ctrl+alt+F12: enter/exit Turbo HID bulk receive mode
+    else if (mod_only_ctrl_alt(m) && k == HID_F12) {
+        turbo_rx_active = true;
+        turbo_buf_len = 0;
+        if (metro_timer_enabled) timer_remove(&metroTimer);
         return true;
     }
     // <print screen>: jump to live mode

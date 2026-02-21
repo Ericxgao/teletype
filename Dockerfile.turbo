@@ -1,0 +1,9 @@
+FROM dewb/monome-build:latest
+
+WORKDIR /target
+
+# Keep line endings/tooling predictable inside container
+ENV LANG=C.UTF-8
+ENV LC_ALL=C.UTF-8
+
+CMD ["bash"]
