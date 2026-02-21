@@ -435,7 +435,8 @@ void handler_PollADC(int32_t data) {
         ss_set_param(&scene_state, adc[1] << 2);
     }
     else if (mode == M_PRESET_R && !(grid_connected && grid_control_mode)) {
-        uint8_t preset = adc[1] >> 6;
+        /* 12 bit adc, shift by (11 - SCENE_BITS) to index SCENE_SLOTS presets */
+        uint8_t preset = adc[1] >> (11 - SCENE_BITS);
         uint8_t deadzone = preset & 1;
         preset >>= 1;
         if (!deadzone || abs(preset - get_preset()) > 1)
@@ -948,6 +949,17 @@ bool process_global_keys(uint8_t k, uint8_t m, bool is_held_key) {
     // <F10>: run init script
     else if (no_mod(m) && k == HID_F10) {
         run_script(&scene_state, INIT_SCRIPT);
+        return true;
+    }
+    // shift-<F1> through shift-<F6>: run scripts 9-E (indices 8-13)
+    else if (mod_only_shift(m) && k >= HID_F1 && k <= HID_F6) {
+        run_script(&scene_state, k - HID_F1 + 8);
+        return true;
+    }
+    // alt-shift-<F1> through alt-shift-<F6>: edit scripts 9-E
+    else if (mod_only_shift_alt(m) && k >= HID_F1 && k <= HID_F6) {
+        set_edit_mode_script(k - HID_F1 + 8);
+        set_mode(M_EDIT);
         return true;
     }
     // alt-<F1> through alt-<F8>: edit corresponding script

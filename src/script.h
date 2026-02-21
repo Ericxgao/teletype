@@ -1,7 +1,7 @@
 #ifndef _SCRIPT_H_
 #define _SCRIPT_H_
 
-#define REGULAR_SCRIPT_COUNT 8
+#define REGULAR_SCRIPT_COUNT 14  // scripts 1-9 and A-E
 
 #define METRO_SCRIPT REGULAR_SCRIPT_COUNT
 #define INIT_SCRIPT (METRO_SCRIPT + 1)

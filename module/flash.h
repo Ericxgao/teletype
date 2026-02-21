@@ -7,7 +7,8 @@
 #include "line_editor.h"
 #include "teletype.h"
 
-#define SCENE_SLOTS 32
+#define SCENE_SLOTS 16
+#define SCENE_BITS 4   // log2(SCENE_SLOTS), used for ADC preset knob indexing
 #define BUTTON_STATE_SIZE (GRID_BUTTON_COUNT >> 3)
 
 typedef struct {
