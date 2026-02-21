@@ -435,8 +435,7 @@ void handler_PollADC(int32_t data) {
         ss_set_param(&scene_state, adc[1] << 2);
     }
     else if (mode == M_PRESET_R && !(grid_connected && grid_control_mode)) {
-        /* 12 bit adc, shift by (11 - SCENE_BITS) to index SCENE_SLOTS presets */
-        uint8_t preset = adc[1] >> (11 - SCENE_BITS);
+        uint8_t preset = adc[1] >> 6;
         uint8_t deadzone = preset & 1;
         preset >>= 1;
         if (!deadzone || abs(preset - get_preset()) > 1)
@@ -475,29 +474,30 @@ void handler_HidDisconnect(int32_t data) {
 }
 
 void handler_HidTimer(int32_t data) {
-    if (hid_get_frame_dirty()) {
-        const int8_t* frame = (const int8_t*)hid_get_frame_data();
+    while (hid_queue_head != hid_queue_tail) {
+        volatile hid_key_event_t *ev = &hid_key_queue[hid_queue_tail];
+        u8 ev_mod = ev->mod;
+        u8 ev_key = ev->key;
+        u8 ev_press = ev->press;
+        hid_queue_tail = (hid_queue_tail + 1) & (HID_KEY_QUEUE_SIZE - 1);
 
-        mod_key = frame[0];
-        for (size_t i = 2; i < 8; i++) {
-            if (frame[i] == 0) {
-                if (i == 2) {
-                    hold_key_count = 0;
-                    process_keypress(hold_key, mod_key, false, true);
-                    hold_key = 0;
-                }
-            }
-            else if (frame_compare(frame[i]) == false) {
-                hold_key = frame[i];
-                hold_key_count = 0;
-                process_keypress(hold_key, mod_key, false, false);
-            }
+        mod_key = ev_mod;
+        if (ev_press) {
+            hold_key = ev_key;
+            hold_key_count = 0;
+            process_keypress(ev_key, ev_mod, false, false);
         }
-
-        set_old_frame(frame);
+        else {
+            hold_key_count = 0;
+            process_keypress(ev_key, ev_mod, false, true);
+            hold_key = 0;
+        }
     }
 
-    hid_clear_frame_dirty();
+    if (hid_get_frame_dirty()) {
+        set_old_frame((const int8_t*)hid_get_frame_data());
+        hid_clear_frame_dirty();
+    }
 }
 
 void handler_MscConnect(int32_t data) {
