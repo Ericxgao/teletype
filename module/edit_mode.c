@@ -402,8 +402,12 @@ uint8_t screen_refresh_edit() {
 
     if (dirty & D_INPUT) {
         bool muted = false;
-        char prefix = script + '1';
-        if (script == METRO_SCRIPT) {
+        char prefix = '1';
+        if (script <= 8) { prefix = script + '1'; }
+        else if (script >= 9 && script < REGULAR_SCRIPT_COUNT) {
+            prefix = (script - 9) + 'A';
+        }
+        else if (script == METRO_SCRIPT) {
             prefix = 'M';
             muted = !scene_state.variables.m_act;
         }
