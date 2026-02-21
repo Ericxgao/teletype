@@ -852,7 +852,16 @@ void process_keypress(uint8_t key, uint8_t mod_key, bool is_held_key,
         // Ctrl+Alt+F12 ends receive and deserializes scene
         if (mod_only_ctrl_alt(mod_key) && key == HID_F12) {
             turbo_rx_active = false;
+            // Skip pre-command garbage (PAGE, PASSTHRU, TURBO_START, etc.)
+            // by advancing read pos to the first '#' that starts a line.
             turbo_read_pos = 0;
+            for (int i = 0; i < turbo_buf_len; i++) {
+                if (turbo_buf[i] == '#' &&
+                    (i == 0 || turbo_buf[i - 1] == '\n')) {
+                    turbo_read_pos = i;
+                    break;
+                }
+            }
             tt_deserializer_t d;
             d.read_char = &turbo_read_char_fn;
             d.eof = &turbo_eof_fn;
