@@ -845,6 +845,8 @@ void process_keypress(uint8_t key, uint8_t mod_key, bool is_held_key,
         // ESC aborts
         if (key == HID_ESCAPE) {
             turbo_rx_active = false;
+            timer_remove(&hidTimer);
+            timer_add(&hidTimer, 47, &hidTimer_callback, NULL);
             tele_metro_updated();
             set_mode(M_LIVE);
             return;
@@ -852,16 +854,11 @@ void process_keypress(uint8_t key, uint8_t mod_key, bool is_held_key,
         // Ctrl+Alt+F12 ends receive and deserializes scene
         if (mod_only_ctrl_alt(mod_key) && key == HID_F12) {
             turbo_rx_active = false;
-            // Skip pre-command garbage (PAGE, PASSTHRU, TURBO_START, etc.)
-            // by advancing read pos to the first '#' that starts a line.
+            timer_remove(&hidTimer);
+            timer_add(&hidTimer, 47, &hidTimer_callback, NULL);
+            ss_init(&scene_state);
+            memset(scene_text, 0, sizeof(scene_text));
             turbo_read_pos = 0;
-            for (int i = 0; i < turbo_buf_len; i++) {
-                if (turbo_buf[i] == '#' &&
-                    (i == 0 || turbo_buf[i - 1] == '\n')) {
-                    turbo_read_pos = i;
-                    break;
-                }
-            }
             tt_deserializer_t d;
             d.read_char = &turbo_read_char_fn;
             d.eof = &turbo_eof_fn;
@@ -1019,7 +1016,8 @@ bool process_global_keys(uint8_t k, uint8_t m, bool is_held_key) {
         turbo_rx_active = true;
         turbo_buf_len = 0;
         if (metro_timer_enabled) timer_remove(&metroTimer);
-        // Visual indicator: clear screen and show TURBO RX
+        timer_remove(&hidTimer);
+        timer_add(&hidTimer, 2, &hidTimer_callback, NULL);
         for (int i = 0; i < 8; i++) region_fill(&line[i], 0);
         font_string_region_clip(&line[3], "TURBO RX", 16, 0, 15, 0);
         for (int i = 0; i < 8; i++) region_draw(&line[i]);
