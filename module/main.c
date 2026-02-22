@@ -1017,7 +1017,7 @@ bool process_global_keys(uint8_t k, uint8_t m, bool is_held_key) {
         turbo_buf_len = 0;
         if (metro_timer_enabled) timer_remove(&metroTimer);
         timer_remove(&hidTimer);
-        timer_add(&hidTimer, 2, &hidTimer_callback, NULL);
+        timer_add(&hidTimer, 1, &hidTimer_callback, NULL);
         for (int i = 0; i < 8; i++) region_fill(&line[i], 0);
         font_string_region_clip(&line[3], "TURBO RX", 16, 0, 15, 0);
         for (int i = 0; i < 8; i++) region_draw(&line[i]);
