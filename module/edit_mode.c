@@ -416,20 +416,24 @@ uint8_t screen_refresh_edit() {
         else if (script < REGULAR_SCRIPT_COUNT)
             muted = ss_get_mute(&scene_state, script);
 
-        if (sel1 == sel2)
-            line_editor_draw(&le, prefix, &line[7]);
-        else
-            region_fill(&line[7], 0);
-
+        bool is_extended_script_label =
+            script >= 9 && script < REGULAR_SCRIPT_COUNT;
         char script_no[4];
-        if (script >= 9 && script < REGULAR_SCRIPT_COUNT) {
+        if (is_extended_script_label) {
             itoa(script + 1, script_no, 10);
         }
         else {
             script_no[0] = prefix;
             script_no[1] = '\0';
         }
-        font_string_region_clip(&line[7], script_no, 0, 0, muted ? 4 : 15, 0);
+
+        if (sel1 == sel2)
+            line_editor_draw(&le, script_no, &line[7]);
+        else
+            region_fill(&line[7], 0);
+
+        uint8_t script_label_fg = muted ? 4 : 7;
+        font_string_region_clip(&line[7], script_no, 0, 0, script_label_fg, 0);
 
         screen_dirty |= (1 << 7);
         dirty &= ~D_INPUT;

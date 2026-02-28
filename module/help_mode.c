@@ -1865,8 +1865,8 @@ uint8_t screen_refresh_help() {
     }
 
     switch (search_mode) {
-        case SEARCH_MODE_FWD: line_editor_draw(&le, '>', &line[7]); break;
-        case SEARCH_MODE_REV: line_editor_draw(&le, '<', &line[7]); break;
+        case SEARCH_MODE_FWD: line_editor_draw(&le, ">", &line[7]); break;
+        case SEARCH_MODE_REV: line_editor_draw(&le, "<", &line[7]); break;
         default: break;
     }
 

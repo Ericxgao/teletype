@@ -572,16 +572,18 @@ uint8_t screen_refresh_pattern() {
         }
     }
 
-
-    if ((offset + PATTERN_ROWS_VISIBLE - 1) <= 99) {
+    bool show_scrollbar = (offset + PATTERN_ROWS_VISIBLE - 1) <= 99;
+    if (show_scrollbar) {
         for (uint8_t y = 0; y < 64; y += 2) {
             line[y >> 3].data[(y & 0x7) * 128 + 8] = 1;
         }
     }
 
-    for (uint8_t y = 0; y < PATTERN_ROWS_VISIBLE; y++) {
-        uint8_t display_row = ((offset + y) * 64) / PATTERN_LENGTH;
-        line[display_row >> 3].data[(display_row & 0x7) * 128 + 8] = 6;
+    if (show_scrollbar) {
+        for (uint8_t y = 0; y < PATTERN_ROWS_VISIBLE; y++) {
+            uint8_t display_row = ((offset + y) * 64) / PATTERN_LENGTH;
+            line[display_row >> 3].data[(display_row & 0x7) * 128 + 8] = 6;
+        }
     }
 
     dirty = false;

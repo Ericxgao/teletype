@@ -131,7 +131,7 @@ uint8_t screen_refresh_preset_w() {
     }
 
     if (dirty & D_INPUT) {
-        line_editor_draw(&le, '+', &line[7]);
+        line_editor_draw(&le, "+", &line[7]);
         dirty &= ~D_INPUT;
         screen_dirty |= (1 << 7);
     }

@@ -197,13 +197,18 @@ bool line_editor_process_keys(line_editor_t *le, uint8_t k, uint8_t m,
     return false;
 }
 
-void line_editor_draw(line_editor_t *le, char prefix, region *reg) {
-    // LINE_EDITOR_SIZE includes space for null, need to also include space for
-    // the prefix, the space after the prefix and a space at the very end
-    char s[LINE_EDITOR_SIZE + 3] = { prefix, ' ', 0 };
+void line_editor_draw(line_editor_t *le, const char *prefix, region *reg) {
+    // Keep full inline command visibility for 2-digit script prefixes while
+    // preserving a trailing cursor block at end-of-line.
+    size_t prefix_len = strlen(prefix);
+    bool has_prefix_separator = prefix_len <= 1;
+    char s[LINE_EDITOR_SIZE + 8] = { 0 };
+    strcat(s, prefix);
+    if (has_prefix_separator) { strcat(s, " "); }
     strcat(s, le->buffer);
     strcat(s, " ");
 
     region_fill(reg, 0);
-    font_string_region_clip_hid(reg, s, 0, 0, 0xf, 0, le->cursor + 2, 3);
+    uint8_t cursor_offset = le->cursor + prefix_len + (has_prefix_separator ? 1 : 0);
+    font_string_region_clip_hid(reg, s, 0, 0, 0xf, 0, cursor_offset, 3);
 }
