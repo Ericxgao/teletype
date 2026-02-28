@@ -174,7 +174,7 @@ const tele_op_t op_ANS_APP     = MAKE_GET_SET_OP(ANS.APP    , op_ANS_APP_get    
 
 const tele_op_t op_KR_PRE      = MAKE_GET_SET_OP(KR.PRE     , op_KR_PRE_get      , op_KR_PRE_set      , 0, true);
 const tele_op_t op_KR_PAT      = MAKE_GET_SET_OP(KR.PAT     , op_KR_PAT_get      , op_KR_PAT_set      , 0, true);
-const tele_op_t op_KR_SCALE    = MAKE_GET_SET_OP(KR.SCALE   , op_KR_SCALE_get    , op_KR_SCALE_set    , 0, true);
+const tele_op_t op_KR_SCALE    = MAKE_GET_SET_OP(KR.SCL     , op_KR_SCALE_get    , op_KR_SCALE_set    , 0, true);
 const tele_op_t op_KR_PERIOD   = MAKE_GET_SET_OP(KR.PERIOD  , op_KR_PERIOD_get   , op_KR_PERIOD_set   , 0, true);
 const tele_op_t op_KR_POS      = MAKE_GET_SET_OP(KR.POS     , op_KR_POS_get      , op_KR_POS_set      , 2, true);
 const tele_op_t op_KR_L_ST     = MAKE_GET_SET_OP(KR.L.ST    , op_KR_L_ST_get     , op_KR_L_ST_set     , 2, true);
@@ -192,7 +192,7 @@ const tele_op_t op_KR_DUR      = MAKE_GET_OP    (KR.DUR     , op_KR_DUR_get     
 const tele_op_t op_ME_PRE      = MAKE_GET_SET_OP(ME.PRE     , op_ME_PRE_get      , op_ME_PRE_set      , 0, true);
 const tele_op_t op_ME_RES      = MAKE_GET_OP    (ME.RES     , op_ME_RES_get                           , 1, false);
 const tele_op_t op_ME_STOP     = MAKE_GET_OP    (ME.STOP    , op_ME_STOP_get                          , 1, false);
-const tele_op_t op_ME_SCALE    = MAKE_GET_SET_OP(ME.SCALE   , op_ME_SCALE_get    , op_ME_SCALE_set    , 0, true);
+const tele_op_t op_ME_SCALE    = MAKE_GET_SET_OP(ME.SCL     , op_ME_SCALE_get    , op_ME_SCALE_set    , 0, true);
 const tele_op_t op_ME_PERIOD   = MAKE_GET_SET_OP(ME.PERIOD  , op_ME_PERIOD_get   , op_ME_PERIOD_set   , 0, true);
 const tele_op_t op_ME_CV       = MAKE_GET_OP    (ME.CV      , op_ME_CV_get                            , 1, true);
 

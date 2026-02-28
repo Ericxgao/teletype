@@ -34,7 +34,7 @@ static void op_INIT_TIME_get(const void *data, scene_state_t *ss,
 
 const tele_op_t op_INIT = MAKE_GET_OP(INIT, op_INIT_get, 0, false);
 const tele_op_t op_INIT_SCENE =
-    MAKE_GET_OP(INIT.SCENE, op_INIT_SCENE_get, 0, false);
+    MAKE_GET_OP(INIT.SCN, op_INIT_SCENE_get, 0, false);
 const tele_op_t op_INIT_SCRIPT =
     MAKE_GET_OP(INIT.SCRIPT, op_INIT_SCRIPT_get, 1, false);
 const tele_op_t op_INIT_SCRIPT_ALL =

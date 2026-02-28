@@ -24,7 +24,7 @@ static void op_FADER_CAL_RESET_set(const void *data, scene_state_t *ss,
 
 const tele_op_t op_FADER = MAKE_GET_OP(FADER, op_FADER_get, 1, true);
 const tele_op_t op_FADER_SCALE =
-    MAKE_GET_OP(FADER.SCALE, op_FADER_SCALE_set, 3, false);
+    MAKE_GET_OP(FADER.SCL, op_FADER_SCALE_set, 3, false);
 const tele_op_t op_FADER_CAL_MIN =
     MAKE_GET_OP(FADER.CAL.MIN, op_FADER_CAL_MIN_set, 1, true);
 const tele_op_t op_FADER_CAL_MAX =
