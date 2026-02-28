@@ -18,6 +18,7 @@ extern const tele_op_t op_EX_A;
 extern const tele_op_t op_EX_CTRL;
 extern const tele_op_t op_EX_C;
 extern const tele_op_t op_EX_PARAM;
+extern const tele_op_t op_EX_PRM;
 extern const tele_op_t op_EX_P;
 extern const tele_op_t op_EX_PV;
 extern const tele_op_t op_EX_MIN;

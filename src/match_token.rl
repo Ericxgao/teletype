@@ -47,6 +47,7 @@
         # init
         "INIT"            => { MATCH_OP(E_OP_INIT); };
         "INIT.SCENE"      => { MATCH_OP(E_OP_INIT_SCENE); };
+        "INIT.SCN"        => { MATCH_OP(E_OP_INIT_SCENE); };
         "INIT.SCRIPT"     => { MATCH_OP(E_OP_INIT_SCRIPT); };
         "INIT.SCRIPT.ALL" => { MATCH_OP(E_OP_INIT_SCRIPT_ALL); };
         "INIT.P"          => { MATCH_OP(E_OP_INIT_P); };
@@ -162,15 +163,22 @@
         "CV.CAL.RESET" => { MATCH_OP(E_OP_CV_CAL_RESET); };
         "IN"          => { MATCH_OP(E_OP_IN); };
         "IN.SCALE"    => { MATCH_OP(E_OP_IN_SCALE); };
+        "IN.SCL"      => { MATCH_OP(E_OP_IN_SCALE); };
         "IN.CAL.MIN"  => { MATCH_OP(E_OP_IN_CAL_MIN); };
         "IN.CAL.MAX"  => { MATCH_OP(E_OP_IN_CAL_MAX); };
         "IN.CAL.RESET" => { MATCH_OP(E_OP_IN_CAL_RESET); };
         "PARAM"       => { MATCH_OP(E_OP_PARAM); };
         "PARAM.SCALE" => { MATCH_OP(E_OP_PARAM_SCALE); };
+        "PARAM.SCL"   => { MATCH_OP(E_OP_PARAM_SCALE); };
         "PARAM.CAL.MIN"  => { MATCH_OP(E_OP_PARAM_CAL_MIN); };
         "PARAM.CAL.MAX"  => { MATCH_OP(E_OP_PARAM_CAL_MAX); };
         "PARAM.CAL.RESET" => { MATCH_OP(E_OP_PARAM_CAL_RESET); };
         "PRM"         => { MATCH_OP(E_OP_PRM); };
+        "PRM.SCALE"   => { MATCH_OP(E_OP_PRM_SCALE); };
+        "PRM.SCL"     => { MATCH_OP(E_OP_PRM_SCALE); };
+        "PRM.CAL.MIN" => { MATCH_OP(E_OP_PRM_CAL_MIN); };
+        "PRM.CAL.MAX" => { MATCH_OP(E_OP_PRM_CAL_MAX); };
+        "PRM.CAL.RESET" => { MATCH_OP(E_OP_PRM_CAL_RESET); };
         "TR"          => { MATCH_OP(E_OP_TR); };
         "TR.POL"      => { MATCH_OP(E_OP_TR_POL); };
         "TR.TIME"     => { MATCH_OP(E_OP_TR_TIME); };
@@ -320,6 +328,9 @@
         "SCENE"       => { MATCH_OP(E_OP_SCENE); };
         "SCENE.G"     => { MATCH_OP(E_OP_SCENE_G); };
         "SCENE.P"     => { MATCH_OP(E_OP_SCENE_P); };
+        "SCN"         => { MATCH_OP(E_OP_SCENE); };
+        "SCN.G"       => { MATCH_OP(E_OP_SCENE_G); };
+        "SCN.P"       => { MATCH_OP(E_OP_SCENE_P); };
         "BREAK"       => { MATCH_OP(E_OP_BREAK); };
         "BRK"         => { MATCH_OP(E_OP_BRK); };
         "SYNC"        => { MATCH_OP(E_OP_SYNC); };
@@ -405,6 +416,7 @@
         "OR.WGT"      => { MATCH_OP(E_OP_OR_WGT); };
         "OR.MUTE"     => { MATCH_OP(E_OP_OR_MUTE); };
         "OR.SCALE"    => { MATCH_OP(E_OP_OR_SCALE); };
+        "OR.SCL"      => { MATCH_OP(E_OP_OR_SCALE); };
         "OR.BANK"     => { MATCH_OP(E_OP_OR_BANK); };
         "OR.PRESET"   => { MATCH_OP(E_OP_OR_PRESET); };
         "OR.RELOAD"   => { MATCH_OP(E_OP_OR_RELOAD); };
@@ -424,6 +436,7 @@
         "KR.PRE"      => { MATCH_OP(E_OP_KR_PRE); };
         "KR.PAT"      => { MATCH_OP(E_OP_KR_PAT); };
         "KR.SCALE"    => { MATCH_OP(E_OP_KR_SCALE); };
+        "KR.SCL"      => { MATCH_OP(E_OP_KR_SCALE); };
         "KR.PERIOD"   => { MATCH_OP(E_OP_KR_PERIOD); };
         "KR.POS"      => { MATCH_OP(E_OP_KR_POS); };
         "KR.L.ST"     => { MATCH_OP(E_OP_KR_L_ST); };
@@ -441,6 +454,7 @@
         "ME.RES"      => { MATCH_OP(E_OP_ME_RES); };
         "ME.STOP"     => { MATCH_OP(E_OP_ME_STOP); };
         "ME.SCALE"    => { MATCH_OP(E_OP_ME_SCALE); };
+        "ME.SCL"      => { MATCH_OP(E_OP_ME_SCALE); };
         "ME.PERIOD"   => { MATCH_OP(E_OP_ME_PERIOD); };
         "ME.CV"       => { MATCH_OP(E_OP_ME_CV); };
         "LV.PRE"      => { MATCH_OP(E_OP_LV_PRE); };
@@ -556,6 +570,7 @@
         "TO.CV.N"          => { MATCH_OP(E_OP_TO_CV_N); };
         "TO.CV.N.SET"      => { MATCH_OP(E_OP_TO_CV_N_SET); };
         "TO.CV.SCALE"      => { MATCH_OP(E_OP_TO_CV_SCALE); };
+        "TO.CV.SCL"        => { MATCH_OP(E_OP_TO_CV_SCALE); };
         "TO.CV.LOG"        => { MATCH_OP(E_OP_TO_CV_LOG); };
 
         "TO.CV.INIT"       => { MATCH_OP(E_OP_TO_CV_INIT); };
@@ -585,6 +600,7 @@
         "TO.OSC.SLEW.S"    => { MATCH_OP(E_OP_TO_OSC_SLEW_S); };
         "TO.OSC.SLEW.M"    => { MATCH_OP(E_OP_TO_OSC_SLEW_M); };
         "TO.OSC.SCALE"     => { MATCH_OP(E_OP_TO_OSC_SCALE); };
+        "TO.OSC.SCL"       => { MATCH_OP(E_OP_TO_OSC_SCALE); };
         "TO.OSC.CYC"       => { MATCH_OP(E_OP_TO_OSC_CYC); };
         "TO.OSC.CYC.S"     => { MATCH_OP(E_OP_TO_OSC_CYC_S); };
         "TO.OSC.CYC.M"     => { MATCH_OP(E_OP_TO_OSC_CYC_M); };
@@ -614,11 +630,13 @@
         "TI.PARAM.QT"      => { MATCH_OP(E_OP_TI_PARAM_QT); };
         "TI.PARAM.N"       => { MATCH_OP(E_OP_TI_PARAM_N); };
         "TI.PARAM.SCALE"   => { MATCH_OP(E_OP_TI_PARAM_SCALE); };
+        "TI.PARAM.SCL"     => { MATCH_OP(E_OP_TI_PARAM_SCALE); };
         "TI.PARAM.MAP"     => { MATCH_OP(E_OP_TI_PARAM_MAP); };
         "TI.IN"            => { MATCH_OP(E_OP_TI_IN); };
         "TI.IN.QT"         => { MATCH_OP(E_OP_TI_IN_QT); };
         "TI.IN.N"          => { MATCH_OP(E_OP_TI_IN_N); };
         "TI.IN.SCALE"      => { MATCH_OP(E_OP_TI_IN_SCALE); };
+        "TI.IN.SCL"        => { MATCH_OP(E_OP_TI_IN_SCALE); };
         "TI.IN.MAP"        => { MATCH_OP(E_OP_TI_IN_MAP); };
         "TI.PARAM.CALIB"   => { MATCH_OP(E_OP_TI_PARAM_CALIB); };
         "TI.IN.CALIB"      => { MATCH_OP(E_OP_TI_IN_CALIB); };
@@ -633,6 +651,7 @@
         "TI.PRM.QT"        => { MATCH_OP(E_OP_TI_PRM_QT); };
         "TI.PRM.N"         => { MATCH_OP(E_OP_TI_PRM_N); };
         "TI.PRM.SCALE"     => { MATCH_OP(E_OP_TI_PRM_SCALE); };
+        "TI.PRM.SCL"       => { MATCH_OP(E_OP_TI_PRM_SCALE); };
         "TI.PRM.MAP"       => { MATCH_OP(E_OP_TI_PRM_MAP); };
         "TI.PRM.CALIB"     => { MATCH_OP(E_OP_TI_PRM_CALIB); };
         "TI.PRM.INIT"      => { MATCH_OP(E_OP_TI_PRM_INIT); };
@@ -640,6 +659,7 @@
         # fader
         "FADER"            => { MATCH_OP(E_OP_FADER); };
         "FADER.SCALE"      => { MATCH_OP(E_OP_FADER_SCALE); };
+        "FADER.SCL"        => { MATCH_OP(E_OP_FADER_SCALE); };
         "FADER.CAL.MIN"    => { MATCH_OP(E_OP_FADER_CAL_MIN); };
         "FADER.CAL.MAX"    => { MATCH_OP(E_OP_FADER_CAL_MAX); };
         "FADER.CAL.RESET"  => { MATCH_OP(E_OP_FADER_CAL_RESET); };
@@ -753,6 +773,7 @@
         "EX.CTRL"     => { MATCH_OP(E_OP_EX_CTRL); };
         "EX.C"        => { MATCH_OP(E_OP_EX_C); };
         "EX.PARAM"    => { MATCH_OP(E_OP_EX_PARAM); };
+        "EX.PRM"      => { MATCH_OP(E_OP_EX_PRM); };
         "EX.P"        => { MATCH_OP(E_OP_EX_P); };
         "EX.PV"       => { MATCH_OP(E_OP_EX_PV); };
         "EX.MIN"      => { MATCH_OP(E_OP_EX_MIN); };
@@ -880,6 +901,7 @@
         "W/T.LOOP.END"    => { MATCH_OP(E_OP_WS_T_LOOP_END ); };
         "W/T.LOOP.ACTIVE" => { MATCH_OP(E_OP_WS_T_LOOP_ACTIVE ); };
         "W/T.LOOP.SCALE"  => { MATCH_OP(E_OP_WS_T_LOOP_SCALE ); };
+        "W/T.LOOP.SCL"    => { MATCH_OP(E_OP_WS_T_LOOP_SCALE ); };
         "W/T.LOOP.NEXT"   => { MATCH_OP(E_OP_WS_T_LOOP_NEXT ); };
         "W/T.TIME"        => { MATCH_OP(E_OP_WS_T_TIMESTAMP  ); };
         "W/T.SEEK"        => { MATCH_OP(E_OP_WS_T_SEEK ); };

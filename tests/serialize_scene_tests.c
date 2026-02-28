@@ -165,6 +165,54 @@ TEST test_deserialize_fragment_script_basic() {
     PASS();
 }
 
+TEST test_deserialize_fragment_patterns_space_separated() {
+    scene_state_t scene;
+    ss_init(&scene);
+
+    char text[SCENE_TEXT_LINES][SCENE_TEXT_CHARS];
+    memset(text, 0, SCENE_TEXT_LINES * SCENE_TEXT_CHARS);
+
+    deserialize_fragment("#P\n"
+                         "4 4 4 4\n"
+                         "1 1 1 1\n"
+                         "0 0 0 0\n"
+                         "3 3 3 3\n"
+                         "0 3 5 5\n"
+                         "3 7 9 7\n"
+                         "7 10 12 12\n"
+                         "10 14 14 14\n",
+                         &scene, &text);
+
+    for (int b = 0; b < 4; b++) {
+        ASSERT(ss_get_pattern_len(&scene, b) == 4);
+        ASSERT(ss_get_pattern_wrap(&scene, b) == 1);
+        ASSERT(ss_get_pattern_start(&scene, b) == 0);
+        ASSERT(ss_get_pattern_end(&scene, b) == 3);
+    }
+
+    ASSERT(ss_get_pattern_val(&scene, 0, 0) == 0);
+    ASSERT(ss_get_pattern_val(&scene, 0, 1) == 3);
+    ASSERT(ss_get_pattern_val(&scene, 0, 2) == 7);
+    ASSERT(ss_get_pattern_val(&scene, 0, 3) == 10);
+
+    ASSERT(ss_get_pattern_val(&scene, 1, 0) == 3);
+    ASSERT(ss_get_pattern_val(&scene, 1, 1) == 7);
+    ASSERT(ss_get_pattern_val(&scene, 1, 2) == 10);
+    ASSERT(ss_get_pattern_val(&scene, 1, 3) == 14);
+
+    ASSERT(ss_get_pattern_val(&scene, 2, 0) == 5);
+    ASSERT(ss_get_pattern_val(&scene, 2, 1) == 9);
+    ASSERT(ss_get_pattern_val(&scene, 2, 2) == 12);
+    ASSERT(ss_get_pattern_val(&scene, 2, 3) == 14);
+
+    ASSERT(ss_get_pattern_val(&scene, 3, 0) == 5);
+    ASSERT(ss_get_pattern_val(&scene, 3, 1) == 7);
+    ASSERT(ss_get_pattern_val(&scene, 3, 2) == 12);
+    ASSERT(ss_get_pattern_val(&scene, 3, 3) == 14);
+
+    PASS();
+}
+
 SUITE(serialize_scene_suite) {
     log_init();
     init_serializers();
@@ -187,5 +235,6 @@ SUITE(serialize_scene_suite) {
     RUN_TESTp(test_round_trip_file, "../presets/tt08.txt",
               "./test_output/tt08.txt");
     RUN_TEST(test_deserialize_fragment_script_basic);
+    RUN_TEST(test_deserialize_fragment_patterns_space_separated);
     log_print();
 }

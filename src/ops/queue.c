@@ -523,8 +523,8 @@ static void op_Q_2P_get(const void *NOTUSED(data), scene_state_t *ss,
                         exec_state_t *NOTUSED(es), command_state_t *cs) {
     int16_t *q = ss->variables.q;
     int16_t pn = ss->variables.p_n;
-    int8_t end_at = PATTERN_LENGTH < Q_LENGTH ? PATTERN_LENGTH : Q_LENGTH;
-    for (int8_t i = 0; i < end_at; i++) { ss_set_pattern_val(ss, pn, i, q[i]); }
+    size_t end_at = PATTERN_LENGTH < Q_LENGTH ? PATTERN_LENGTH : Q_LENGTH;
+    for (size_t i = 0; i < end_at; i++) { ss_set_pattern_val(ss, pn, i, q[i]); }
     tele_pattern_updated();
 }
 
@@ -534,8 +534,8 @@ static void op_Q_2P_set(const void *NOTUSED(data), scene_state_t *ss,
     int16_t pn = cs_pop(cs);
     pn = pn < 0 ? 0 : pn;
     pn = pn > PATTERN_COUNT - 1 ? PATTERN_COUNT - 1 : pn;
-    int8_t end_at = PATTERN_LENGTH < Q_LENGTH ? PATTERN_LENGTH : Q_LENGTH;
-    for (int8_t i = 0; i < end_at; i++) { ss_set_pattern_val(ss, pn, i, q[i]); }
+    size_t end_at = PATTERN_LENGTH < Q_LENGTH ? PATTERN_LENGTH : Q_LENGTH;
+    for (size_t i = 0; i < end_at; i++) { ss_set_pattern_val(ss, pn, i, q[i]); }
     tele_pattern_updated();
 }
 
@@ -543,8 +543,8 @@ static void op_Q_P2_get(const void *NOTUSED(data), scene_state_t *ss,
                         exec_state_t *NOTUSED(es), command_state_t *cs) {
     int16_t *q = ss->variables.q;
     int16_t pn = ss->variables.p_n;
-    int8_t end_at = PATTERN_LENGTH < Q_LENGTH ? PATTERN_LENGTH : Q_LENGTH;
-    for (int8_t i = 0; i < end_at; i++) {
+    size_t end_at = PATTERN_LENGTH < Q_LENGTH ? PATTERN_LENGTH : Q_LENGTH;
+    for (size_t i = 0; i < end_at; i++) {
         q[i] = ss_get_pattern_val(ss, pn, i);
     }
 }
@@ -555,8 +555,8 @@ static void op_Q_P2_set(const void *NOTUSED(data), scene_state_t *ss,
     int16_t pn = cs_pop(cs);
     pn = pn < 0 ? 0 : pn;
     pn = pn > PATTERN_COUNT - 1 ? PATTERN_COUNT - 1 : pn;
-    int8_t end_at = PATTERN_LENGTH < Q_LENGTH ? PATTERN_LENGTH : Q_LENGTH;
-    for (int8_t i = 0; i < end_at; i++) {
+    size_t end_at = PATTERN_LENGTH < Q_LENGTH ? PATTERN_LENGTH : Q_LENGTH;
+    for (size_t i = 0; i < end_at; i++) {
         q[i] = ss_get_pattern_val(ss, pn, i);
     }
 }

@@ -30,6 +30,32 @@ static bool editing_number;
 static int32_t edit_buffer;
 static bool edit_negative;
 
+#define PATTERN_ROWS_VISIBLE 8
+
+static uint8_t pattern_max_index(void) {
+    return PATTERN_LENGTH - 1;
+}
+
+static uint8_t pattern_max_offset(void) {
+    return PATTERN_LENGTH > PATTERN_ROWS_VISIBLE
+               ? PATTERN_LENGTH - PATTERN_ROWS_VISIBLE
+               : 0;
+}
+
+static void clamp_pattern_cursor(void) {
+    if (base >= PATTERN_ROWS_VISIBLE) { base = PATTERN_ROWS_VISIBLE - 1; }
+    if (offset > pattern_max_offset()) { offset = pattern_max_offset(); }
+    if (offset + base > pattern_max_index()) {
+        if (base > pattern_max_index()) {
+            base = pattern_max_index();
+            offset = 0;
+        }
+        else {
+            offset = pattern_max_index() - base;
+        }
+    }
+}
+
 // teletype_io.h
 void tele_pattern_updated() {
     dirty = true;
@@ -49,12 +75,14 @@ uint8_t get_pattern_offset() {
 void set_pattern_offset(uint8_t o) {
     base = 0;
     offset = o;
+    clamp_pattern_cursor();
     dirty = true;
 }
 
 void set_pattern_selected_value(uint8_t p, uint8_t offset) {
     pattern = p;
     base = offset;
+    clamp_pattern_cursor();
     dirty = true;
 }
 
@@ -70,9 +98,9 @@ void pattern_up() {
 void pattern_down() {
     editing_number = false;
     base++;
-    if (base == 8) {
-        base = 7;
-        if (offset < 56) { offset++; }
+    if (base == PATTERN_ROWS_VISIBLE) {
+        base = PATTERN_ROWS_VISIBLE - 1;
+        if (offset < pattern_max_offset()) { offset++; }
     }
     dirty = true;
 }
@@ -120,11 +148,11 @@ void process_pattern_keys(uint8_t k, uint8_t m, bool is_held_key) {
     // alt-<down>: move a page down
     else if (match_alt(m, k, HID_DOWN)) {
         editing_number = false;
-        if (offset < 48)
-            offset += 8;
+        if (offset + PATTERN_ROWS_VISIBLE < pattern_max_offset())
+            offset += PATTERN_ROWS_VISIBLE;
         else {
-            offset = 56;
-            base = 7;
+            offset = pattern_max_offset();
+            base = PATTERN_ROWS_VISIBLE - 1;
         }
         dirty = true;
     }
@@ -133,7 +161,7 @@ void process_pattern_keys(uint8_t k, uint8_t m, bool is_held_key) {
     // alt-<up>: move a page up
     else if (match_alt(m, k, HID_UP)) {
         editing_number = false;
-        if (offset > 8) { offset -= 8; }
+        if (offset > PATTERN_ROWS_VISIBLE) { offset -= PATTERN_ROWS_VISIBLE; }
         else {
             offset = 0;
             base = 0;
@@ -162,8 +190,8 @@ void process_pattern_keys(uint8_t k, uint8_t m, bool is_held_key) {
     // alt-<right>: move to the very right
     else if (match_alt(m, k, HID_RIGHT)) {
         editing_number = false;
-        base = 7;
-        offset = 56;
+        base = PATTERN_ROWS_VISIBLE - 1;
+        offset = pattern_max_offset();
         dirty = true;
     }
     // [: decrement by 1
@@ -246,7 +274,7 @@ void process_pattern_keys(uint8_t k, uint8_t m, bool is_held_key) {
     // shift-<backspace>: delete an entry, shift numbers up
     else if (match_shift(m, k, HID_BACKSPACE)) {
         editing_number = false;
-        for (size_t i = base + offset; i < 63; i++) {
+        for (size_t i = base + offset; i < pattern_max_index(); i++) {
             int16_t v = ss_get_pattern_val(&scene_state, pattern, i + 1);
             ss_set_pattern_val(&scene_state, pattern, i, v);
         }
@@ -265,7 +293,7 @@ void process_pattern_keys(uint8_t k, uint8_t m, bool is_held_key) {
             edit_negative = false;
         }
         uint16_t l = ss_get_pattern_len(&scene_state, pattern);
-        if (base + offset == l && l < 64)
+        if (base + offset == l && l < PATTERN_LENGTH)
             ss_set_pattern_len(&scene_state, pattern, l + 1);
         dirty = true;
     }
@@ -279,12 +307,12 @@ void process_pattern_keys(uint8_t k, uint8_t m, bool is_held_key) {
             editing_number = false;
             edit_negative = false;
         }
-        for (int i = 63; i > base + offset; i--) {
+        for (int i = pattern_max_index(); i > base + offset; i--) {
             int16_t v = ss_get_pattern_val(&scene_state, pattern, i - 1);
             ss_set_pattern_val(&scene_state, pattern, i, v);
         }
         uint16_t l = ss_get_pattern_len(&scene_state, pattern);
-        if (base + offset == l && l < 64) {
+        if (base + offset == l && l < PATTERN_LENGTH) {
             ss_set_pattern_len(&scene_state, pattern, l + 1);
         }
         dirty = true;
@@ -294,7 +322,7 @@ void process_pattern_keys(uint8_t k, uint8_t m, bool is_held_key) {
         editing_number = false;
         value_copy_buffer =
             ss_get_pattern_val(&scene_state, pattern, base + offset);
-        for (int i = base + offset; i < 63; i++) {
+        for (int i = base + offset; i < pattern_max_index(); i++) {
             int16_t v = ss_get_pattern_val(&scene_state, pattern, i + 1);
             ss_set_pattern_val(&scene_state, pattern, i, v);
         }
@@ -323,12 +351,12 @@ void process_pattern_keys(uint8_t k, uint8_t m, bool is_held_key) {
     // shift-alt-v: insert value
     else if (match_shift_alt(m, k, HID_V)) {
         editing_number = false;
-        for (int i = 63; i > base + offset; i--) {
+        for (int i = pattern_max_index(); i > base + offset; i--) {
             int16_t v = ss_get_pattern_val(&scene_state, pattern, i - 1);
             ss_set_pattern_val(&scene_state, pattern, i, v);
         }
         uint16_t l = ss_get_pattern_len(&scene_state, pattern);
-        if (l >= base + offset && l < 63) {
+        if (l >= base + offset && l < pattern_max_index()) {
             ss_set_pattern_len(&scene_state, pattern, l + 1);
         }
         ss_set_pattern_val(&scene_state, pattern, base + offset,
@@ -347,9 +375,9 @@ void process_pattern_keys(uint8_t k, uint8_t m, bool is_held_key) {
         uint16_t l = ss_get_pattern_len(&scene_state, pattern);
         if (l) {
             offset = ((l - 1) >> 3) << 3;
-            base = (l - 1) & 0x7;
+            base = (l - 1) & (PATTERN_ROWS_VISIBLE - 1);
             int8_t delta = base - 3;
-            if ((offset + delta > 0) && (offset + delta < 56)) {
+            if ((offset + delta > 0) && (offset + delta < pattern_max_offset())) {
                 offset += delta;
                 base = 3;
             }
@@ -372,9 +400,9 @@ void process_pattern_keys(uint8_t k, uint8_t m, bool is_held_key) {
         int16_t start = ss_get_pattern_start(&scene_state, pattern);
         if (start) {
             offset = (start >> 3) << 3;
-            base = start & 0x7;
+            base = start & (PATTERN_ROWS_VISIBLE - 1);
             int8_t delta = base - 3;
-            if ((offset + delta > 0) && (offset + delta < 56)) {
+            if ((offset + delta > 0) && (offset + delta < pattern_max_offset())) {
                 offset += delta;
                 base = 3;
             }
@@ -397,9 +425,9 @@ void process_pattern_keys(uint8_t k, uint8_t m, bool is_held_key) {
         int16_t end = ss_get_pattern_end(&scene_state, pattern);
         if (end) {
             offset = (end >> 3) << 3;
-            base = end & 0x7;
+            base = end & (PATTERN_ROWS_VISIBLE - 1);
             int8_t delta = base - 3;
-            if ((offset + delta > 0) && (offset + delta < 56)) {
+            if ((offset + delta > 0) && (offset + delta < pattern_max_offset())) {
                 offset += delta;
                 base = 3;
             }
@@ -466,6 +494,7 @@ void process_pattern_keys(uint8_t k, uint8_t m, bool is_held_key) {
         }
         dirty = true;
     }
+    clamp_pattern_cursor();
     if (!editing_number) edit_negative = false;
 }
 
@@ -484,10 +513,13 @@ uint8_t screen_refresh_pattern() {
     if (!dirty) { return 0; }
 
     char s[32];
-    for (uint8_t y = 0; y < 8; y++) {
+    for (uint8_t y = 0; y < PATTERN_ROWS_VISIBLE; y++) {
         region_fill(&line[y], 0);
-        itoa(y + offset, s, 10);
-        font_string_region_clip_right(&line[y], s, 4, 0, 0x1, 0);
+        const uint8_t row_index = y + offset;
+        const uint8_t row_label_right_x = row_index > 99 ? 2 : 4;
+        itoa(row_index, s, 10);
+        font_string_region_clip_right(&line[y], s, row_label_right_x, 0, 0x1,
+                                      0);
 
         for (uint8_t x = 0; x < 4; x++) {
             uint8_t a = 1;
@@ -534,7 +566,7 @@ uint8_t screen_refresh_pattern() {
     if (scene_state.turtle.shown) {
         int16_t y = turtle_get_y(&scene_state.turtle);
         int16_t x = turtle_get_x(&scene_state.turtle);
-        if (y >= offset && y < offset + 8) {
+        if (y >= offset && y < offset + PATTERN_ROWS_VISIBLE) {
             font_string_region_clip_right(&line[y - offset], "<",
                                           (x + 1) * 30 + 9, 0, 0xf, 0);
         }
@@ -545,8 +577,9 @@ uint8_t screen_refresh_pattern() {
         line[y >> 3].data[(y & 0x7) * 128 + 8] = 1;
     }
 
-    for (uint8_t y = 0; y < 8; y++) {
-        line[(offset + y) >> 3].data[((offset + y) & 0x7) * 128 + 8] = 6;
+    for (uint8_t y = 0; y < PATTERN_ROWS_VISIBLE; y++) {
+        uint8_t display_row = ((offset + y) * 64) / PATTERN_LENGTH;
+        line[display_row >> 3].data[(display_row & 0x7) * 128 + 8] = 6;
     }
 
     dirty = false;

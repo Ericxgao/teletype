@@ -22,6 +22,22 @@ bool check_deserializer(tt_deserializer_t* stream);
 void serialize_grid(tt_serializer_t* stream, scene_state_t* scene);
 void deserialize_grid(tt_deserializer_t* stream, scene_state_t* scene, char c);
 
+static int serialize_pattern_rows(scene_state_t* scene) {
+    if (PATTERN_LENGTH <= 64) return PATTERN_LENGTH;
+
+    for (int b = 0; b < PATTERN_COUNT; b++) {
+        if (ss_get_pattern_len(scene, b) > 64 || ss_get_pattern_start(scene, b) > 63 ||
+            ss_get_pattern_end(scene, b) > 63) {
+            return PATTERN_LENGTH;
+        }
+        for (int l = 64; l < PATTERN_LENGTH; l++) {
+            if (ss_get_pattern_val(scene, b, l) != 0) { return PATTERN_LENGTH; }
+        }
+    }
+
+    return 64;
+}
+
 
 void serialize_scene(tt_serializer_t* stream, scene_state_t* scene,
                      char (*text)[SCENE_TEXT_LINES][SCENE_TEXT_CHARS]) {
@@ -67,37 +83,37 @@ void serialize_scene(tt_serializer_t* stream, scene_state_t* scene,
     stream->write_char(stream->data, 'P');
     stream->write_char(stream->data, '\n');
 
-    for (int b = 0; b < 4; b++) {
+    for (int b = 0; b < PATTERN_COUNT; b++) {
         itoa(ss_get_pattern_len(scene, b), input, 10);
         stream->write_buffer(stream->data, (uint8_t*)input, strlen(input));
-        if (b == 3)
+        if (b == PATTERN_COUNT - 1)
             stream->write_char(stream->data, '\n');
         else
             stream->write_char(stream->data, '\t');
     }
 
-    for (int b = 0; b < 4; b++) {
+    for (int b = 0; b < PATTERN_COUNT; b++) {
         itoa(ss_get_pattern_wrap(scene, b), input, 10);
         stream->write_buffer(stream->data, (uint8_t*)input, strlen(input));
-        if (b == 3)
+        if (b == PATTERN_COUNT - 1)
             stream->write_char(stream->data, '\n');
         else
             stream->write_char(stream->data, '\t');
     }
 
-    for (int b = 0; b < 4; b++) {
+    for (int b = 0; b < PATTERN_COUNT; b++) {
         itoa(ss_get_pattern_start(scene, b), input, 10);
         stream->write_buffer(stream->data, (uint8_t*)input, strlen(input));
-        if (b == 3)
+        if (b == PATTERN_COUNT - 1)
             stream->write_char(stream->data, '\n');
         else
             stream->write_char(stream->data, '\t');
     }
 
-    for (int b = 0; b < 4; b++) {
+    for (int b = 0; b < PATTERN_COUNT; b++) {
         itoa(ss_get_pattern_end(scene, b), input, 10);
         stream->write_buffer(stream->data, (uint8_t*)input, strlen(input));
-        if (b == 3)
+        if (b == PATTERN_COUNT - 1)
             stream->write_char(stream->data, '\n');
         else
             stream->write_char(stream->data, '\t');
@@ -105,11 +121,12 @@ void serialize_scene(tt_serializer_t* stream, scene_state_t* scene,
 
     stream->write_char(stream->data, '\n');
 
-    for (int l = 0; l < 64; l++) {
-        for (int b = 0; b < 4; b++) {
+    const int pattern_rows = serialize_pattern_rows(scene);
+    for (int l = 0; l < pattern_rows; l++) {
+        for (int b = 0; b < PATTERN_COUNT; b++) {
             itoa(ss_get_pattern_val(scene, b, l), input, 10);
             stream->write_buffer(stream->data, (uint8_t*)input, strlen(input));
-            if (b == 3)
+            if (b == PATTERN_COUNT - 1)
                 stream->write_char(stream->data, '\n');
             else
                 stream->write_char(stream->data, '\t');
@@ -150,6 +167,9 @@ void deserialize_scene(tt_deserializer_t* stream, scene_state_t* scene,
     uint8_t b = 0;
     int16_t num = 0;
     int16_t neg = 1;
+    uint8_t pattern_has_num = 0;
+    int16_t pattern_last_index[PATTERN_COUNT] = { -1, -1, -1, -1 };
+    uint8_t pattern_section_seen = 0;
 
     char input[32];
     memset(input, 0, sizeof(input));
@@ -200,7 +220,17 @@ void deserialize_scene(tt_deserializer_t* stream, scene_state_t* scene,
                 script = INIT_SCRIPT;
                 s2 = STATE_SCRIPT;
             }
-            else if (c == 'P') { s2 = STATE_PATTERNS; }
+            else if (c == 'P') {
+                b = 0;
+                num = 0;
+                neg = 1;
+                pattern_has_num = 0;
+                pattern_section_seen = 1;
+                for (uint8_t i = 0; i < PATTERN_COUNT; i++) {
+                    pattern_last_index[i] = -1;
+                }
+                s2 = STATE_PATTERNS;
+            }
             else if (c == 'G') {
                 grid_state = grid_count = 0;
                 s2 = STATE_GRID;
@@ -277,45 +307,55 @@ void deserialize_scene(tt_deserializer_t* stream, scene_state_t* scene,
 
         // PATTERNS
         if (s == STATE_PATTERNS) {
-            // tele_patterns[]. l wrap start end v[64]
+            // tele_patterns[]. l wrap start end v[PATTERN_LENGTH]
+            if (c == '-' && !pattern_has_num) {
+                neg = -1;
+                continue;
+            }
 
-            if (c == '\n' || c == '\t') {
-                if (b < 4) {
-                    if (l > 3) {
-                        ss_set_pattern_val(scene, b, l - 4, neg * num);
-                        // stream->print_dbg("\r\nset: ");
-                        // stream->print_dbg_ulong(b);
-                        // stream->print_dbg(" ");
-                        // stream->print_dbg_ulong(l-4);
-                        // stream->print_dbg(" ");
-                        // stream->print_dbg_ulong(num);
+            if (c >= '0' && c <= '9') {
+                num = num * 10 + (c - '0');
+                pattern_has_num = 1;
+                continue;
+            }
+
+            if (c == '\n' || c == '\t' || c == ' ') {
+                if (pattern_has_num) {
+                    if (b < PATTERN_COUNT) {
+                        if (l > 3) {
+                            const int16_t pattern_idx = l - 4;
+                            if (pattern_idx >= 0 && pattern_idx < PATTERN_LENGTH) {
+                                ss_set_pattern_val(scene, b, pattern_idx, neg * num);
+                                if (pattern_idx > pattern_last_index[b]) {
+                                    pattern_last_index[b] = pattern_idx;
+                                }
+                            }
+                        }
+                        else if (l == 0) { ss_set_pattern_len(scene, b, num); }
+                        else if (l == 1) {
+                            ss_set_pattern_wrap(scene, b, num);
+                        }
+                        else if (l == 2) {
+                            ss_set_pattern_start(scene, b, num);
+                        }
+                        else if (l == 3) { ss_set_pattern_end(scene, b, num); }
                     }
-                    else if (l == 0) { ss_set_pattern_len(scene, b, num); }
-                    else if (l == 1) { ss_set_pattern_wrap(scene, b, num); }
-                    else if (l == 2) { ss_set_pattern_start(scene, b, num); }
-                    else if (l == 3) { ss_set_pattern_end(scene, b, num); }
-                }
 
-                b++;
-                num = 0;
-                neg = 1;
+                    b++;
+                    num = 0;
+                    neg = 1;
+                    pattern_has_num = 0;
+                }
 
                 if (c == '\n') {
-                    if (p) l++;
-                    if (l > 68) s = -1;
+                    if (b > 0) l++;
+                    if (l > 4 + PATTERN_LENGTH) s = -1;
                     b = 0;
                     p = 0;
+                    num = 0;
+                    neg = 1;
+                    pattern_has_num = 0;
                 }
-            }
-            else {
-                if (c == '-')
-                    neg = -1;
-                else if (c >= '0' && c <= '9') {
-                    num = num * 10 + (c - 48);
-                    // stream->print_dbg("\r\nnum: ");
-                    // stream->print_dbg_ulong(num);
-                }
-                p++;
             }
             continue;
         }
@@ -349,6 +389,15 @@ void deserialize_scene(tt_deserializer_t* stream, scene_state_t* scene,
                 }
             }
             continue;
+        }
+    }
+
+    if (pattern_section_seen) {
+        for (uint8_t pattern_no = 0; pattern_no < PATTERN_COUNT; pattern_no++) {
+            const int16_t clear_start = pattern_last_index[pattern_no] + 1;
+            for (int16_t idx = clear_start; idx < PATTERN_LENGTH; idx++) {
+                ss_set_pattern_val(scene, pattern_no, idx, 0);
+            }
         }
     }
 }

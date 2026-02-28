@@ -283,6 +283,7 @@ const tele_op_t op_EX_ZO2      = MAKE_GET_OP(EX.ZO2,    op_EX_ZO2_get,   0, fals
 
 const tele_op_t op_EX_PRE = MAKE_ALIAS_OP(EX.PRE, op_EX_PRESET_get, op_EX_PRESET_set, 0, true);
 const tele_op_t op_EX_A   = MAKE_ALIAS_OP(EX.A,   op_EX_ALG_get,    op_EX_ALG_set,    0, true);
+const tele_op_t op_EX_PRM = MAKE_ALIAS_OP(EX.PRM, op_EX_PARAM_get,  op_EX_PARAM_set,  1, true);
 const tele_op_t op_EX_P   = MAKE_ALIAS_OP(EX.P,   op_EX_PARAM_get,  op_EX_PARAM_set,  1, true);
 const tele_op_t op_EX_C   = MAKE_ALIAS_OP(EX.C,   op_EX_CTRL_get,   NULL, 2, false);
 const tele_op_t op_EX_V   = MAKE_ALIAS_OP(EX.V,   op_EX_VOX_get,    NULL, 3, false);
