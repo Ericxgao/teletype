@@ -573,8 +573,10 @@ uint8_t screen_refresh_pattern() {
     }
 
 
-    for (uint8_t y = 0; y < 64; y += 2) {
-        line[y >> 3].data[(y & 0x7) * 128 + 8] = 1;
+    if ((offset + PATTERN_ROWS_VISIBLE - 1) <= 99) {
+        for (uint8_t y = 0; y < 64; y += 2) {
+            line[y >> 3].data[(y & 0x7) * 128 + 8] = 1;
+        }
     }
 
     for (uint8_t y = 0; y < PATTERN_ROWS_VISIBLE; y++) {

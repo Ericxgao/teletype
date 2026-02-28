@@ -165,6 +165,53 @@ TEST test_deserialize_fragment_script_basic() {
     PASS();
 }
 
+TEST test_deserialize_fragment_script_numeric_aliases() {
+    scene_state_t scene;
+    ss_init(&scene);
+
+    char text[SCENE_TEXT_LINES][SCENE_TEXT_CHARS];
+    memset(text, 0, SCENE_TEXT_LINES * SCENE_TEXT_CHARS);
+
+    deserialize_fragment("#10\nTR.P 1\n\n#14\nTR.P 4\n\n", &scene, &text);
+
+    // #10 maps to script index 9 (#A)
+    ASSERT(scene.scripts[9].c[0].length == 2);
+    ASSERT(scene.scripts[9].c[0].data[0].tag == OP);
+    ASSERT(scene.scripts[9].c[0].data[0].value == E_OP_TR_P);
+    ASSERT(scene.scripts[9].c[0].data[1].tag == NUMBER);
+    ASSERT(scene.scripts[9].c[0].data[1].value == 1);
+
+    // #14 maps to script index 13 (#E)
+    ASSERT(scene.scripts[13].c[0].length == 2);
+    ASSERT(scene.scripts[13].c[0].data[0].tag == OP);
+    ASSERT(scene.scripts[13].c[0].data[0].value == E_OP_TR_P);
+    ASSERT(scene.scripts[13].c[0].data[1].tag == NUMBER);
+    ASSERT(scene.scripts[13].c[0].data[1].value == 4);
+
+    // Ensure this is not incorrectly parsed as #1
+    ASSERT(scene.scripts[0].c[0].length == 0);
+
+    PASS();
+}
+
+TEST test_deserialize_fragment_script_metro_header() {
+    scene_state_t scene;
+    ss_init(&scene);
+
+    char text[SCENE_TEXT_LINES][SCENE_TEXT_CHARS];
+    memset(text, 0, SCENE_TEXT_LINES * SCENE_TEXT_CHARS);
+
+    deserialize_fragment("#M\nTR.P 3\n\n", &scene, &text);
+
+    ASSERT(scene.scripts[METRO_SCRIPT].c[0].length == 2);
+    ASSERT(scene.scripts[METRO_SCRIPT].c[0].data[0].tag == OP);
+    ASSERT(scene.scripts[METRO_SCRIPT].c[0].data[0].value == E_OP_TR_P);
+    ASSERT(scene.scripts[METRO_SCRIPT].c[0].data[1].tag == NUMBER);
+    ASSERT(scene.scripts[METRO_SCRIPT].c[0].data[1].value == 3);
+
+    PASS();
+}
+
 TEST test_deserialize_fragment_patterns_space_separated() {
     scene_state_t scene;
     ss_init(&scene);
@@ -235,6 +282,8 @@ SUITE(serialize_scene_suite) {
     RUN_TESTp(test_round_trip_file, "../presets/tt08.txt",
               "./test_output/tt08.txt");
     RUN_TEST(test_deserialize_fragment_script_basic);
+    RUN_TEST(test_deserialize_fragment_script_numeric_aliases);
+    RUN_TEST(test_deserialize_fragment_script_metro_header);
     RUN_TEST(test_deserialize_fragment_patterns_space_separated);
     log_print();
 }

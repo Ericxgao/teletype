@@ -421,7 +421,14 @@ uint8_t screen_refresh_edit() {
         else
             region_fill(&line[7], 0);
 
-        char script_no[2] = { prefix, '\0' };
+        char script_no[4];
+        if (script >= 9 && script < REGULAR_SCRIPT_COUNT) {
+            itoa(script + 1, script_no, 10);
+        }
+        else {
+            script_no[0] = prefix;
+            script_no[1] = '\0';
+        }
         font_string_region_clip(&line[7], script_no, 0, 0, muted ? 4 : 15, 0);
 
         screen_dirty |= (1 << 7);

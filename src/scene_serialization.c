@@ -38,6 +38,27 @@ static int serialize_pattern_rows(scene_state_t* scene) {
     return 64;
 }
 
+static int16_t parse_script_section_token(const char* token) {
+    if (!token || token[0] == '\0') { return NO_SCRIPT; }
+
+    if (token[0] >= '1' && token[0] <= '9' && token[1] == '\0') {
+        return token[0] - '1';
+    }
+
+    // Numeric aliases for library scripts:
+    // #10..#14 are the same scripts as #A..#E.
+    if (token[0] == '1' && token[1] >= '0' && token[1] <= '4' &&
+        token[2] == '\0') {
+        return (token[1] - '0') + 9;
+    }
+
+    if (token[0] >= 'A' && token[0] <= 'Z' && token[1] == '\0') {
+        return (token[0] - 'A') + 9;
+    }
+
+    return NO_SCRIPT;
+}
+
 
 void serialize_scene(tt_serializer_t* stream, scene_state_t* scene,
                      char (*text)[SCENE_TEXT_LINES][SCENE_TEXT_CHARS]) {
@@ -170,6 +191,8 @@ void deserialize_scene(tt_deserializer_t* stream, scene_state_t* scene,
     uint8_t pattern_has_num = 0;
     int16_t pattern_last_index[PATTERN_COUNT] = { -1, -1, -1, -1 };
     uint8_t pattern_section_seen = 0;
+    char section[8];
+    uint8_t section_len = 0;
 
     char input[32];
     memset(input, 0, sizeof(input));
@@ -193,6 +216,7 @@ void deserialize_scene(tt_deserializer_t* stream, scene_state_t* scene,
 
         if (c == '#' && new_line) {
             s = STATE_POUND;
+            section_len = 0;
             continue;
         }
 
@@ -212,15 +236,36 @@ void deserialize_scene(tt_deserializer_t* stream, scene_state_t* scene,
         }
 
         if (s == STATE_POUND) {
-            if (c == 'M') {
+            if (c == '\n') {
+                s = STATE_DESC;
+                continue;
+            }
+
+            if (c != ' ' && c != '\t' && section_len < sizeof(section) - 1) {
+                section[section_len++] = c;
+            }
+            s = STATE_POUND_IGNORE;
+            continue;
+        }
+
+        if (s == STATE_POUND_IGNORE) {
+            if (c != '\n') {
+                if (c != ' ' && c != '\t' && section_len < sizeof(section) - 1) {
+                    section[section_len++] = c;
+                }
+                continue;
+            }
+
+            section[section_len] = '\0';
+            if (section[0] == 'M' && section[1] == '\0') {
                 script = METRO_SCRIPT;
                 s2 = STATE_SCRIPT;
             }
-            else if (c == 'I') {
+            else if (section[0] == 'I' && section[1] == '\0') {
                 script = INIT_SCRIPT;
                 s2 = STATE_SCRIPT;
             }
-            else if (c == 'P') {
+            else if (section[0] == 'P' && section[1] == '\0') {
                 b = 0;
                 num = 0;
                 neg = 1;
@@ -231,14 +276,13 @@ void deserialize_scene(tt_deserializer_t* stream, scene_state_t* scene,
                 }
                 s2 = STATE_PATTERNS;
             }
-            else if (c == 'G') {
+            else if (section[0] == 'G' && section[1] == '\0') {
                 grid_state = grid_count = 0;
                 s2 = STATE_GRID;
             }
             else {
-                if (c >= '1' && c <= '9') { script = c - '1'; }
-                else { script = (c - 'A') + 9; }
-                if (script < 0 || script >= EDITABLE_SCRIPT_COUNT) {
+                script = parse_script_section_token(section);
+                if (script >= EDITABLE_SCRIPT_COUNT) {
                     script = NO_SCRIPT;
                 }
                 s2 = STATE_SCRIPT;
@@ -246,12 +290,7 @@ void deserialize_scene(tt_deserializer_t* stream, scene_state_t* scene,
 
             l = 0;
             p = 0;
-            s = STATE_POUND_IGNORE;
-            continue;
-        }
-
-        if (s == STATE_POUND_IGNORE) {
-            if (c == '\n') { s = s2; }
+            s = s2;
             continue;
         }
 
